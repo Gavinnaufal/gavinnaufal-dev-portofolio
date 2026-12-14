@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref } from 'vue'
 import portfolioData from '@/data/portfolio.json'
-import ContactMotionGraphics from './ContactMotionGraphics.vue'
+import ContactMotionGraphics from '@/components/motion/ContactMotionGraphics.vue'
 
 const { contact } = portfolioData
 const isCopied = ref(false)

@@ -1,6 +1,6 @@
 <script setup>
 import portfolioData from '@/data/portfolio.json'
-import ProjectsMotionGraphics from './ProjectsMotionGraphics.vue'
+import ProjectsMotionGraphics from '@/components/motion/ProjectsMotionGraphics.vue'
 
 const { projects } = portfolioData
 </script>

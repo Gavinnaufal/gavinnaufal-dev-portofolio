@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import portfolioData from '@/data/portfolio.json'
-import SkillsMotionGraphics from './SkillsMotionGraphics.vue'
+import SkillsMotionGraphics from '@/components/motion/SkillsMotionGraphics.vue'
 
 const { skills } = portfolioData
 const activeCategory = ref('ALL')

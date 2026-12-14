@@ -1,7 +1,6 @@
 import { ref } from 'vue'
 
-export const isSoundEnabled = ref(false)
-
+const isSoundEnabled = ref(false)
 let audioCtx = null
 
 const getAudioContext = () => {
@@ -17,14 +16,9 @@ const getAudioContext = () => {
   return audioCtx
 }
 
-export const toggleSound = () => {
-  isSoundEnabled.value = !isSoundEnabled.value
-  if (isSoundEnabled.value) {
-    getAudioContext()
-    playClickSound()
-  }
-}
-
+/**
+ * Play a short synthesized click sound when audio is enabled.
+ */
 export const playClickSound = () => {
   if (!isSoundEnabled.value) return
   const ctx = getAudioContext()
@@ -46,11 +40,14 @@ export const playClickSound = () => {
 
     osc.start()
     osc.stop(ctx.currentTime + 0.045)
-  } catch (e) {
+  } catch {
     // Graceful fallback if Web Audio is blocked
   }
 }
 
+/**
+ * Play a subtle synthesized hover sound when audio is enabled.
+ */
 export const playHoverSound = () => {
   if (!isSoundEnabled.value) return
   const ctx = getAudioContext()
@@ -72,7 +69,32 @@ export const playHoverSound = () => {
 
     osc.start()
     osc.stop(ctx.currentTime + 0.03)
-  } catch (e) {
+  } catch {
     // Ignore audio error
+  }
+}
+
+/**
+ * Toggle synthesized UI sound effects on or off.
+ */
+export const toggleSound = () => {
+  isSoundEnabled.value = !isSoundEnabled.value
+  if (isSoundEnabled.value) {
+    getAudioContext()
+    playClickSound()
+  }
+}
+
+export { isSoundEnabled }
+
+/**
+ * Composable for synthesized Web Audio UI feedback.
+ */
+export function useAudio() {
+  return {
+    isSoundEnabled,
+    toggleSound,
+    playClickSound,
+    playHoverSound,
   }
 }

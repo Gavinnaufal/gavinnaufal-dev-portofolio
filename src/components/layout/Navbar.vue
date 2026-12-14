@@ -1,8 +1,8 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import portfolioData from '@/data/portfolio.json'
-import { isSoundEnabled, playClickSound, playHoverSound, toggleSound } from '@/utils/audio'
-import { isDark, toggleTheme, initTheme } from '@/utils/theme'
+import { isSoundEnabled, playClickSound, playHoverSound, toggleSound } from '@/composables/useAudio'
+import { isDark, toggleTheme } from '@/composables/useTheme'
 
 const props = defineProps({
   lenis: {
@@ -94,7 +94,6 @@ const scrollToSection = (id) => {
 }
 
 onMounted(() => {
-  initTheme()
   updateNavigation()
   window.addEventListener('scroll', updateNavigation, { passive: true })
   window.addEventListener('keydown', handleKeydown)

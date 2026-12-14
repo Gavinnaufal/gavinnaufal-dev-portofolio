@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import portfolioData from "@/data/portfolio.json";
-import HeroMotionGraphics from "./HeroMotionGraphics.vue";
+import HeroMotionGraphics from "@/components/motion/HeroMotionGraphics.vue";
 
 const props = defineProps({
   lenis: {
