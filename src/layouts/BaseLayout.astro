@@ -1,0 +1,43 @@
+---
+import '@fontsource-variable/outfit'
+import '@fontsource-variable/geist-mono'
+import '@/styles/global.css'
+
+interface Props {
+  title?: string
+  description?: string
+}
+
+const {
+  title = 'Gavin Naufal Karnedi — Web Developer & Creative Technologist',
+  description = 'Gavin Naufal Karnedi — Creative Frontend & Web Developer. Swiss-inspired modern editorial web engineering and high-performance digital interfaces.',
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="id" class="scroll-smooth antialiased" style="font-size: 115%;">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <!-- Early Theme Initialization to Prevent FOUT (Default: Light Mode) -->
+    <script is:inline>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme')
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark')
+          } else {
+            document.documentElement.classList.remove('dark')
+          }
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body class="min-h-screen bg-canvas font-sans text-chalk antialiased overflow-x-hidden selection:bg-signal selection:text-white relative">
+    <slot />
+  </body>
+</html>

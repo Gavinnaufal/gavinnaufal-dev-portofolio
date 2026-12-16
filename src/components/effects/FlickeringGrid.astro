@@ -1,0 +1,155 @@
+---
+interface Props {
+  squareSize?: number
+  gridGap?: number
+  flickerChance?: number
+  maxOpacity?: number
+  class?: string
+  style?: string
+}
+
+const {
+  squareSize = 2,
+  gridGap = 2,
+  flickerChance = 0.3,
+  maxOpacity = 0.3,
+  class: className = '',
+  style = '',
+} = Astro.props
+---
+
+<div
+  data-flickering-grid
+  data-square-size={squareSize}
+  data-grid-gap={gridGap}
+  data-flicker-chance={flickerChance}
+  data-max-opacity={maxOpacity}
+  class={`h-full w-full ${className}`}
+  style={style}
+  aria-hidden="true"
+>
+  <canvas class="pointer-events-none block h-full w-full"></canvas>
+</div>
+
+<script>
+  const containers = Array.from(document.querySelectorAll('[data-flickering-grid]')) as HTMLElement[]
+
+  const readForegroundRgb = (): [number, number, number] => {
+    const probe = document.createElement('div')
+    probe.style.color = 'var(--chalk)'
+    probe.style.position = 'absolute'
+    probe.style.visibility = 'hidden'
+    document.body.appendChild(probe)
+    const computed = window.getComputedStyle(probe).color
+    document.body.removeChild(probe)
+
+    const tmp = document.createElement('canvas')
+    tmp.width = tmp.height = 1
+    const c = tmp.getContext('2d')
+    if (!c) return [128, 128, 128]
+    c.fillStyle = computed || '#888888'
+    c.fillRect(0, 0, 1, 1)
+    const [r, g, b] = Array.from(c.getImageData(0, 0, 1, 1).data)
+    return [r, g, b]
+  }
+
+  let rgb = readForegroundRgb()
+  const refreshRgb = () => {
+    rgb = readForegroundRgb()
+  }
+
+  const observer = new MutationObserver(refreshRgb)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
+  containers.forEach((container) => {
+    const canvas = container.querySelector('canvas')
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const squareSize = Number(container.dataset.squareSize || 2)
+    const gridGap = Number(container.dataset.gridGap || 2)
+    const flickerChance = Number(container.dataset.flickerChance || 0.3)
+    const maxOpacity = Number(container.dataset.maxOpacity || 0.3)
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let cols = 0
+    let rows = 0
+    let dpr = 1
+    let squares = new Float32Array(0)
+    let isInView = false
+    let rafId = 0
+
+    const setup = () => {
+      const w = container.clientWidth
+      const h = container.clientHeight
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = w * dpr
+      canvas.height = h * dpr
+      canvas.style.width = `${w}px`
+      canvas.style.height = `${h}px`
+      cols = Math.floor(w / (squareSize + gridGap))
+      rows = Math.floor(h / (squareSize + gridGap))
+      squares = new Float32Array(cols * rows)
+      for (let i = 0; i < squares.length; i++) {
+        squares[i] = Math.random() * maxOpacity
+      }
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      const [r, g, b] = rgb
+      for (let i = 0; i < cols; i++) {
+        for (let j = 0; j < rows; j++) {
+          const opacity = squares[i * rows + j]
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${opacity})`
+          ctx.fillRect(
+            i * (squareSize + gridGap) * dpr,
+            j * (squareSize + gridGap) * dpr,
+            squareSize * dpr,
+            squareSize * dpr
+          )
+        }
+      }
+    }
+
+    setup()
+    draw()
+
+    let lastTime = performance.now()
+    const loop = (time: number) => {
+      if (!isInView || isReducedMotion) return
+      const deltaTime = (time - lastTime) / 1000
+      lastTime = time
+
+      for (let i = 0; i < squares.length; i++) {
+        if (Math.random() < flickerChance * deltaTime) {
+          squares[i] = Math.random() * maxOpacity
+        }
+      }
+      draw()
+      rafId = requestAnimationFrame(loop)
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      setup()
+      draw()
+    })
+    resizeObserver.observe(container)
+
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        isInView = entry.isIntersecting
+        if (isInView && !isReducedMotion) {
+          cancelAnimationFrame(rafId)
+          lastTime = performance.now()
+          rafId = requestAnimationFrame(loop)
+        } else {
+          cancelAnimationFrame(rafId)
+        }
+      },
+      { threshold: 0 }
+    )
+    intersectionObserver.observe(canvas)
+  })
+</script>

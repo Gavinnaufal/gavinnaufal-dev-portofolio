@@ -1,0 +1,126 @@
+{
+  "nav": {
+    "home": "Home",
+    "projects": "Projects",
+    "contact": "Contact",
+    "audioOn": "Audio: On",
+    "audioOff": "Audio: Off",
+    "theme": "Theme",
+    "language": "Language: EN",
+    "langCode": "EN"
+  },
+  "hero": {
+    "name": "Gavin Naufal Karnedi",
+    "headline": "Fullstack Developer, Product Designer & Engineer."
+  },
+  "about": {
+    "heading": "About",
+    "paragraphs": [
+      "I am a 12th-grade **Software Engineering** student at **SMK Negeri 7 Batam** focused on building digital products as a **Fullstack Developer**, **Product Designer & Engineer**.",
+      "Experienced in crafting user interfaces through **UI/UX design** and implementing them into structured **front-end** and **back-end** web applications, alongside proficiency in **Microsoft Office** for documentation, data management, and day-to-day office workflows."
+    ]
+  },
+  "experience": {
+    "heading": "Work Experience",
+    "company": "PT. Inforsys",
+    "role": "Software Engineer Intern",
+    "period": "July 2026 — Present",
+    "contribution": "Redesigned an existing brand landing page in Figma, then translated the visual direction into a responsive Angular implementation using Tailwind CSS."
+  },
+  "education": {
+    "heading": "Education",
+    "projectsLabel": "Projects During Vocational High School",
+    "organizationsLabel": "Organizations & Activities",
+    "items": [
+      {
+        "title": "SMK Negeri 7 Batam",
+        "subtitle": "Vocational High School — Software Engineering",
+        "period": "2024 — Present",
+        "projects": [
+          { "name": "School Complaint Website" },
+          { "name": "RFID Attendance System Website" },
+          { "name": "Dimsum PJS Ordering Website" }
+        ],
+        "organizations": [
+          { "name": "PMR — KOMINFO" }
+        ]
+      },
+      {
+        "title": "SMP Negeri 6 Batam",
+        "subtitle": "Junior High School",
+        "period": "2021 — 2024"
+      }
+    ]
+  },
+  "skills": {
+    "heading": "Skills",
+    "categories": {
+      "Frontend": "Frontend",
+      "Backend": "Backend",
+      "Database": "Database & BaaS",
+      "Embedded": "IoT & Embedded",
+      "GameDev": "Game Development",
+      "Tools": "Tools & Environment",
+      "Design": "UI/UX Design"
+    }
+  },
+  "github": {
+    "heading": "GitHub Activity",
+    "loading": "Loading GitHub contributions...",
+    "summarySuffix": "contributions in the last year",
+    "contributionSingular": "contribution",
+    "contributionPlural": "contributions",
+    "less": "Less",
+    "more": "More",
+    "error": "Unable to load contribution graph right now.",
+    "viewProfile": "View GitHub Profile ↗"
+  },
+  "projects": {
+    "eyebrow": "Selected Projects",
+    "title": "Featured Works with High Detail.",
+    "description": "A curated collection of projects I have built with a focus on quality, functionality, and modern design.",
+    "websiteLabel": "Website",
+    "sourceLabel": "Source",
+    "items": [
+      {
+        "name": "School Complaint Website",
+        "description": "A web platform enabling students to submit school reports and complaints quickly, clearly, and efficiently."
+      },
+      {
+        "name": "RFID Attendance System Website",
+        "description": "A web dashboard for managing attendance records using RFID cards, automatically logging and storing entries into a database."
+      },
+      {
+        "name": "Personal Portfolio Website",
+        "description": "A modern portfolio website featuring clean editorial layout, smooth motion, and responsive interactions."
+      },
+      {
+        "name": "Dimsum PJS Ordering Website",
+        "description": "A collaborative project between SMKN 7 Batam and Dimsum PJS providing a practical online menu ordering system for customers."
+      }
+    ]
+  },
+  "organizations": {
+    "heading": "Organizations & Activities",
+    "items": [
+      {
+        "name": "PMR (Youth Red Cross)",
+        "school": "SMK Negeri 7 Batam",
+        "role": "KOMINFO (Communication and Information)",
+        "period": "2024 — Present",
+        "description": "Serving in the KOMINFO division by documenting organization activities, managing event communications, and supporting school Red Cross initiatives.",
+        "photos": [
+          { "caption": "PMR Orientation Period (MOP)" },
+          { "caption": "PMR Member Inauguration" }
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "heading": "Let's Work Together.",
+    "description": "Interested in collaborating on web projects, internships, or freelance work? Feel free to reach out through the contacts below.",
+    "copyLabel": "Copy",
+    "copiedLabel": "Copied ✓"
+  }
+}

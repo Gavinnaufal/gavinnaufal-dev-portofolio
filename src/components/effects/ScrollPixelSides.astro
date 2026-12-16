@@ -1,0 +1,229 @@
+---
+// Responsive left & right scroll-reactive flickering pixel sidebars (replaces native scrollbar, never overlaps content)
+---
+
+<div
+  data-pixel-wrap="left"
+  class="pointer-events-none fixed inset-y-0 left-0 z-0 w-4 overflow-hidden"
+  style="mask-image: linear-gradient(to right, black 25%, transparent); -webkit-mask-image: linear-gradient(to right, black 25%, transparent);"
+  aria-hidden="true"
+>
+  <canvas data-pixel-side="left" class="h-full w-full block"></canvas>
+</div>
+
+<div
+  data-pixel-wrap="right"
+  class="pointer-events-none fixed inset-y-0 right-0 z-0 w-4 overflow-hidden"
+  style="mask-image: linear-gradient(to left, black 25%, transparent); -webkit-mask-image: linear-gradient(to left, black 25%, transparent);"
+  aria-hidden="true"
+>
+  <canvas data-pixel-side="right" class="h-full w-full block"></canvas>
+</div>
+
+<script>
+  const wraps = Array.from(document.querySelectorAll('[data-pixel-wrap]')) as HTMLElement[]
+  const canvases = Array.from(document.querySelectorAll('[data-pixel-side]')) as HTMLCanvasElement[]
+  const contentShell = document.querySelector('[data-content-shell]') as HTMLElement | null
+
+  if (canvases.length > 0) {
+    const minDensity = 0.08
+    const maxDensity = 0.85
+    const maxOpacity = 0.34
+    const flickerChance = 1.6
+
+    const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    let scrollProgress = 0
+    let smoothProgress = 0
+
+    const updateSideWidths = () => {
+      let safeWidth = 16
+      if (contentShell) {
+        const rect = contentShell.getBoundingClientRect()
+        const paddingLeft = parseFloat(window.getComputedStyle(contentShell).paddingLeft) || 24
+        const outerMargin = Math.max(0, rect.left)
+
+        // Stay strictly outside the text column and keep desktop side strips compact (~88px max)
+        safeWidth =
+          outerMargin > 8
+            ? Math.min(88, Math.floor(outerMargin))
+            : Math.max(12, Math.floor(paddingLeft * 0.72))
+      } else {
+        safeWidth = window.innerWidth >= 1024 ? 88 : 16
+      }
+
+      wraps.forEach((wrap) => {
+        wrap.style.width = `${safeWidth}px`
+      })
+    }
+
+    const readRgbFromVar = (cssVar: string): [number, number, number] => {
+      const probe = document.createElement('div')
+      probe.style.color = `var(${cssVar})`
+      probe.style.position = 'absolute'
+      probe.style.visibility = 'hidden'
+      document.body.appendChild(probe)
+      const computed = window.getComputedStyle(probe).color
+      document.body.removeChild(probe)
+
+      const tmp = document.createElement('canvas')
+      tmp.width = tmp.height = 1
+      const c = tmp.getContext('2d')
+      if (!c) return [128, 128, 128]
+      c.fillStyle = computed || '#888888'
+      c.fillRect(0, 0, 1, 1)
+      const [r, g, b] = Array.from(c.getImageData(0, 0, 1, 1).data)
+      return [r, g, b]
+    }
+
+    let chalkRgb = readRgbFromVar('--chalk')
+    let signalRgb = readRgbFromVar('--signal')
+
+    const refreshColors = () => {
+      chalkRgb = readRgbFromVar('--chalk')
+      signalRgb = readRgbFromVar('--signal')
+    }
+
+    type SideGrid = {
+      canvas: HTMLCanvasElement
+      ctx: CanvasRenderingContext2D
+      dpr: number
+      squareSize: number
+      gridGap: number
+      cols: number
+      rows: number
+      thresholds: Float32Array
+      opacities: Float32Array
+      isSignalCell: Uint8Array
+    }
+
+    const buildGrid = (canvas: HTMLCanvasElement): SideGrid | null => {
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return null
+
+      const parent = canvas.parentElement
+      const width = parent?.clientWidth || 0
+      const height = parent?.clientHeight || window.innerHeight
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+
+      canvas.width = Math.max(1, Math.floor(width * dpr))
+      canvas.height = Math.max(1, Math.floor(height * dpr))
+
+      const squareSize = 2
+      const gridGap = 3
+      const step = squareSize + gridGap
+      const cols = Math.max(1, Math.floor(width / step))
+      const rows = Math.max(1, Math.floor(height / step))
+      const total = cols * rows
+
+      const thresholds = new Float32Array(total)
+      const opacities = new Float32Array(total)
+      const isSignalCell = new Uint8Array(total)
+
+      for (let i = 0; i < total; i++) {
+        thresholds[i] = Math.random()
+        opacities[i] = Math.random() * maxOpacity
+        isSignalCell[i] = Math.random() < 0.14 ? 1 : 0
+      }
+
+      return { canvas, ctx, dpr, squareSize, gridGap, cols, rows, thresholds, opacities, isSignalCell }
+    }
+
+    updateSideWidths()
+    let grids = canvases.map(buildGrid).filter(Boolean) as SideGrid[]
+
+    const drawGrid = (grid: SideGrid, density: number, deltaTime: number, animateFlicker: boolean) => {
+      const { ctx, canvas, cols, rows, dpr, squareSize, gridGap, thresholds, opacities, isSignalCell } = grid
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+      const step = (squareSize + gridGap) * dpr
+      const size = squareSize * dpr
+
+      for (let col = 0; col < cols; col++) {
+        for (let row = 0; row < rows; row++) {
+          const idx = col * rows + row
+          if (thresholds[idx] > density) continue
+
+          if (animateFlicker && Math.random() < flickerChance * deltaTime) {
+            opacities[idx] = (0.15 + Math.random() * 0.85) * maxOpacity
+          }
+
+          const [r, g, b] = isSignalCell[idx] ? signalRgb : chalkRgb
+          const alpha = isSignalCell[idx] ? opacities[idx] * 0.85 : opacities[idx]
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`
+          ctx.fillRect(col * step, row * step, size, size)
+        }
+      }
+    }
+
+    const updateProgressFromWindow = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      scrollProgress = maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0
+    }
+
+    const handleResize = () => {
+      updateSideWidths()
+      updateProgressFromWindow()
+      grids = canvases.map(buildGrid).filter(Boolean) as SideGrid[]
+      if (isReducedMotion) {
+        const density = minDensity + scrollProgress * (maxDensity - minDensity)
+        grids.forEach((g) => drawGrid(g, density, 0, false))
+      }
+    }
+
+    updateProgressFromWindow()
+
+    window.addEventListener('scroll:progress', (e: Event) => {
+      const detail = (e as CustomEvent<{ progress: number }>).detail
+      if (typeof detail?.progress === 'number') {
+        scrollProgress = detail.progress
+      }
+    })
+
+    window.addEventListener('theme:change', () => {
+      refreshColors()
+      if (isReducedMotion) {
+        const density = minDensity + scrollProgress * (maxDensity - minDensity)
+        grids.forEach((g) => drawGrid(g, density, 0, false))
+      }
+    })
+
+    const themeObserver = new MutationObserver(() => {
+      refreshColors()
+    })
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
+    const bodyResizeObserver = new ResizeObserver(() => {
+      updateProgressFromWindow()
+    })
+    bodyResizeObserver.observe(document.body)
+
+    window.addEventListener('resize', handleResize, { passive: true })
+
+    if (isReducedMotion) {
+      const renderStatic = () => {
+        updateProgressFromWindow()
+        const density = minDensity + scrollProgress * (maxDensity - minDensity)
+        grids.forEach((g) => drawGrid(g, density, 0, false))
+      }
+      renderStatic()
+      window.addEventListener('scroll', renderStatic, { passive: true })
+    } else {
+      let lastTime = performance.now()
+      let lastDraw = 0
+      const render = (now: number) => {
+        requestAnimationFrame(render)
+        if (now - lastDraw < 32) return
+        const deltaTime = Math.min(0.1, (now - lastTime) / 1000)
+        lastTime = now
+        lastDraw = now
+
+        smoothProgress += (scrollProgress - smoothProgress) * 0.18
+        const density = minDensity + smoothProgress * (maxDensity - minDensity)
+
+        grids.forEach((g) => drawGrid(g, density, deltaTime, true))
+      }
+      requestAnimationFrame(render)
+    }
+  }
+</script>

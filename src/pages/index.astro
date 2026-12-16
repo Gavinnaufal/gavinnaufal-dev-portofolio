@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import ScrollPixelSides from '@/components/effects/ScrollPixelSides.astro'
+import Navbar from '@/components/layout/Navbar.astro'
+
+import Hero from '@/components/sections/Hero.astro'
+import About from '@/components/sections/About.astro'
+import Experience from '@/components/sections/Experience.astro'
+import Education from '@/components/sections/Education.astro'
+import Skills from '@/components/sections/Skills.astro'
+import GithubActivity from '@/components/sections/GithubActivity.astro'
+import Projects from '@/components/sections/Projects.astro'
+import Organizations from '@/components/sections/Organizations.astro'
+import Contact from '@/components/sections/Contact.astro'
+---
+
+<BaseLayout>
+  <!-- Left & Right Scroll-Reactive Pixel Bars (Replaces Native Scrollbar) -->
+  <ScrollPixelSides />
+
+  <!-- Centered Starfolio Editorial Container -->
+  <div data-content-shell class="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
+    <main class="min-h-dvh flex flex-col gap-14 relative">
+      <Hero />
+      <About />
+      <Experience />
+      <Education />
+      <Skills />
+      <GithubActivity />
+      <Projects />
+      <Organizations />
+      <Contact />
+    </main>
+  </div>
+
+  <!-- Floating Bottom Dock Navigation -->
+  <Navbar />
+</BaseLayout>
+
+<script>
+  import { initI18n } from '@/scripts/i18n'
+  import { initTheme } from '@/scripts/theme'
+  import { initSmoothScroll } from '@/scripts/smoothScroll'
+  import { initScrollAnimations } from '@/scripts/scrollAnimations'
+
+  initI18n()
+  initTheme()
+  initSmoothScroll({ locked: false })
+  initScrollAnimations()
+</script>

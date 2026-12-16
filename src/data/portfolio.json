@@ -71,18 +71,27 @@
     "items": [
       { "name": "Vue.js", "icon": "logos:vue", "category": "Frontend", "level": "Composition API" },
       { "name": "Angular", "icon": "logos:angular-icon", "category": "Frontend", "level": "TypeScript & SPA" },
+      { "name": "Astro", "icon": "astro", "category": "Frontend", "level": "Static & Islands" },
       { "name": "JavaScript", "icon": "logos:javascript", "category": "Frontend", "level": "Core ES6+" },
+      { "name": "TypeScript", "icon": "logos:typescript-icon", "category": "Frontend", "level": "Typed JavaScript" },
       { "name": "HTML5", "icon": "logos:html-5", "category": "Frontend", "level": "Semantic & SEO" },
       { "name": "CSS3", "icon": "logos:css-3", "category": "Frontend", "level": "Styling & Flex/Grid" },
       { "name": "Tailwind CSS", "icon": "logos:tailwindcss-icon", "category": "Frontend", "level": "Utility CSS" },
       { "name": "Laravel", "icon": "logos:laravel", "category": "Backend", "level": "Fullstack PHP" },
+      { "name": "PHP", "icon": "logos:php", "category": "Backend", "level": "Server-Side Web" },
       { "name": "Node.js", "icon": "logos:nodejs-icon", "category": "Backend", "level": "Runtime & API" },
+      { "name": "Python", "icon": "logos:python", "category": "Backend", "level": "Scripting & Automation" },
       { "name": "MySQL", "icon": "logos:mysql-icon", "category": "Database", "level": "Relational DB" },
+      { "name": "PostgreSQL", "icon": "logos:postgresql", "category": "Database", "level": "Relational DB" },
+      { "name": "Supabase", "icon": "logos:supabase-icon", "category": "Database", "level": "Backend & Auth" },
+      { "name": "IoT", "icon": "mdi:developer-board", "category": "Embedded", "level": "Microcontroller & Sensors" },
+      { "name": "C++", "icon": "logos:c-plusplus", "category": "Embedded", "level": "Embedded & Systems" },
+      { "name": "Luau", "icon": "logos:lua", "category": "GameDev", "level": "Gameplay Scripting" },
+      { "name": "Roblox Studio", "icon": "mdi:cube-outline", "category": "GameDev", "level": "3D & Interactive Systems" },
       { "name": "Git & GitHub", "icon": "logos:git-icon", "category": "Tools", "level": "Version Control" },
-      { "name": "Vercel", "icon": "logos:vercel-icon", "category": "Tools", "level": "Deployment" },
-      { "name": "Figma", "icon": "logos:figma", "category": "Design", "level": "UI Wireframe" },
-      { "name": "Responsive Design", "icon": "mdi:responsive", "category": "Frontend", "level": "Mobile-First" },
-      { "name": "UI/UX Design", "icon": "mdi:palette-outline", "category": "Design", "level": "User Experience" }
+      { "name": "Vercel", "icon": "vercel", "category": "Tools", "level": "Deployment" },
+      { "name": "Linux", "icon": "logos:linux-tux", "category": "Tools", "level": "Linux Environment" },
+      { "name": "Figma", "icon": "logos:figma", "category": "Design", "level": "UI Wireframe" }
     ]
   },
   "projects": {
@@ -149,7 +158,8 @@
     "title": "Field Experience.",
     "description": "Dokumentasi pengalaman kerja praktik industri dan penerapan kemampuan rekayasa perangkat lunak pada lingkungan kerja nyata.",
     "company": "PT. Inforsys",
-    "role": "Programmer Intern",
+    "logo": "inforsys.png",
+    "role": "Software Engineer Intern",
     "period": "July 2026 — Present",
     "status": "CURRENT",
     "environment": ["Figma", "Angular", "Tailwind CSS"],
@@ -169,6 +179,7 @@
       {
         "id": "01",
         "title": "SMK Negeri 7 Batam",
+        "logo": "smkn7.png",
         "subtitle": "Sekolah Menengah Kejuruan — Rekayasa Perangkat Lunak",
         "period": "2024 — Sekarang",
         "active": true,
@@ -177,11 +188,20 @@
           "Membuat berbagai project website menggunakan HTML, CSS, JavaScript, Vue.js, Laravel, dan MySQL.",
           "Mengembangkan kemampuan problem solving, kolaborasi tim, dan logika algoritma.",
           "Fokus membangun website yang responsif, modern, dan mudah digunakan."
+        ],
+        "projects": [
+          { "href": "#project-01" },
+          { "href": "#project-02" },
+          { "href": "#project-04" }
+        ],
+        "organizations": [
+          { "href": "#organizations" }
         ]
       },
       {
         "id": "02",
         "title": "SMP Negeri 6 Batam",
+        "logo": "smpn6.png",
         "subtitle": "Sekolah Menengah Pertama",
         "period": "2021 — 2024",
         "active": false,
@@ -189,6 +209,16 @@
           "Membangun dasar akademik dan minat awal dalam teknologi informasi.",
           "Aktif mengikuti pembelajaran dan kegiatan sekolah.",
           "Mengembangkan kemampuan komunikasi, kedisiplinan, dan kerja sama tim."
+        ]
+      }
+    ]
+  },
+  "organizations": {
+    "items": [
+      {
+        "photos": [
+          { "file": "mop-pmr.jpg" },
+          { "file": "pelantikan-pmr.jpg" }
         ]
       }
     ]
@@ -215,7 +245,7 @@
       {
         "label": "LinkedIn",
         "value": "linkedin.com/in/gavin-naufal-karnedi-841080330/",
-        "href": "https://www.linkedin.com/in/gavin-naufal-karnedi-841080330/",
+        "href": "https://www.linkedin.com/in/gavin-naufal-karnedi",
         "desc": "Koneksi profesional & jejaring"
       }
     ]

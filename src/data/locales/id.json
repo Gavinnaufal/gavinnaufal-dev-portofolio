@@ -1,0 +1,126 @@
+{
+  "nav": {
+    "home": "Beranda",
+    "projects": "Proyek",
+    "contact": "Kontak",
+    "audioOn": "Audio: Aktif",
+    "audioOff": "Audio: Mati",
+    "theme": "Tema",
+    "language": "Bahasa: ID",
+    "langCode": "ID"
+  },
+  "hero": {
+    "name": "Gavin Naufal Karnedi",
+    "headline": "Fullstack Developer, Product Desainer & Engineer."
+  },
+  "about": {
+    "heading": "Tentang",
+    "paragraphs": [
+      "Saya adalah siswa kelas 12 jurusan **Rekayasa Perangkat Lunak** di **SMK Negeri 7 Batam** yang berfokus pada pengembangan produk digital sebagai **Fullstack Developer**, **Product Desainer & Engineer**.",
+      "Berpengalaman merancang antarmuka melalui **desain UI/UX** hingga mengimplementasikannya ke aplikasi web yang terstruktur di sisi **front-end** maupun **back-end**, serta terbiasa menggunakan **Microsoft Office** untuk mendukung dokumentasi, pengolahan data, dan kebutuhan kerja perkantoran."
+    ]
+  },
+  "experience": {
+    "heading": "Pengalaman Kerja",
+    "company": "PT. Inforsys",
+    "role": "Software Engineer Intern",
+    "period": "Juli 2026 — Sekarang",
+    "contribution": "Mendesain ulang landing page brand yang sudah ada di Figma, lalu menerjemahkan arahan visualnya ke implementasi Angular yang responsif menggunakan Tailwind CSS."
+  },
+  "education": {
+    "heading": "Pendidikan",
+    "projectsLabel": "Proyek Selama SMK",
+    "organizationsLabel": "Organisasi & Kegiatan",
+    "items": [
+      {
+        "title": "SMK Negeri 7 Batam",
+        "subtitle": "Sekolah Menengah Kejuruan — Rekayasa Perangkat Lunak",
+        "period": "2024 — Sekarang",
+        "projects": [
+          { "name": "Website Pengaduan Sekolah" },
+          { "name": "Website Sistem Absen RFID" },
+          { "name": "Website Pemesanan Dimsum PJS" }
+        ],
+        "organizations": [
+          { "name": "PMR — KOMINFO" }
+        ]
+      },
+      {
+        "title": "SMP Negeri 6 Batam",
+        "subtitle": "Sekolah Menengah Pertama",
+        "period": "2021 — 2024"
+      }
+    ]
+  },
+  "skills": {
+    "heading": "Keahlian",
+    "categories": {
+      "Frontend": "Frontend",
+      "Backend": "Backend",
+      "Database": "Database & BaaS",
+      "Embedded": "IoT & Embedded",
+      "GameDev": "Game Development",
+      "Tools": "Tools & Lingkungan",
+      "Design": "Desain UI/UX"
+    }
+  },
+  "github": {
+    "heading": "Aktivitas GitHub",
+    "loading": "Memuat kontribusi GitHub...",
+    "summarySuffix": "kontribusi dalam setahun terakhir",
+    "contributionSingular": "kontribusi",
+    "contributionPlural": "kontribusi",
+    "less": "Sedikit",
+    "more": "Banyak",
+    "error": "Grafik kontribusi tidak dapat dimuat saat ini.",
+    "viewProfile": "Lihat Profil GitHub ↗"
+  },
+  "projects": {
+    "eyebrow": "Proyek Pilihan",
+    "title": "Karya Pilihan dengan Detail Tinggi.",
+    "description": "Koleksi project yang pernah saya kembangkan dengan fokus pada kualitas, fungsionalitas, dan desain yang modern.",
+    "websiteLabel": "Website",
+    "sourceLabel": "Kode",
+    "items": [
+      {
+        "name": "Website Pengaduan Sekolah",
+        "description": "Website yang bertujuan agar siswa bisa membuat pengaduan dengan cepat, terarah, dan efisien untuk kebutuhan sekolah."
+      },
+      {
+        "name": "Website Sistem Absen RFID",
+        "description": "Website untuk pengelolaan data absensi menggunakan kartu RFID. Data absensi terekam dan tersimpan otomatis ke dalam sistem database."
+      },
+      {
+        "name": "Personal Portfolio Website",
+        "description": "Website portfolio modern dengan desain clean editorial, animasi smooth, dan interaksi yang responsif."
+      },
+      {
+        "name": "Website Pemesanan Dimsum PJS",
+        "description": "Website kolaborasi SMKN 7 Batam bersama Dimsum PJS yang menyediakan sistem pemesanan menu online secara praktis bagi pembeli."
+      }
+    ]
+  },
+  "organizations": {
+    "heading": "Organisasi & Kegiatan",
+    "items": [
+      {
+        "name": "PMR (Palang Merah Remaja)",
+        "school": "SMK Negeri 7 Batam",
+        "role": "KOMINFO (Komunikasi dan Informasi)",
+        "period": "2024 — Sekarang",
+        "description": "Berperan di divisi KOMINFO dalam mendokumentasikan kegiatan, mengelola informasi publikasi, serta mendukung jalannya program organisasi dan kepalangmerahan di sekolah.",
+        "photos": [
+          { "caption": "Masa Orientasi PMR" },
+          { "caption": "Pelantikan Anggota PMR" }
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "eyebrow": "Kontak",
+    "heading": "Mari Bekerja Sama.",
+    "description": "Tertarik untuk berkolaborasi dalam project web, magang, atau project lepas? Jangan ragu untuk menghubungi saya melalui kontak di bawah ini.",
+    "copyLabel": "Salin",
+    "copiedLabel": "Tersalin ✓"
+  }
+}

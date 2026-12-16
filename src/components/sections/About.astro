@@ -1,0 +1,40 @@
+---
+import idLocale from '@/data/locales/id.json'
+
+const { about } = idLocale
+
+const parseBoldSegments = (text: string) =>
+  text
+    .split(/(\*\*[^*]+\*\*)/g)
+    .filter(Boolean)
+    .map((part) =>
+      part.startsWith('**') && part.endsWith('**')
+        ? { bold: true, text: part.slice(2, -2) }
+        : { bold: false, text: part }
+    )
+---
+
+<section id="about">
+  <div class="flex min-h-0 flex-col gap-y-4">
+    <h2 data-blur-fade data-delay="0.12" data-i18n="about.heading" class="text-xl font-bold text-chalk">
+      {about.heading}
+    </h2>
+    <div
+      data-blur-fade
+      data-delay="0.16"
+      class="space-y-3 text-pretty font-sans leading-relaxed text-silver"
+    >
+      {about.paragraphs.map((paragraph, index) => (
+        <p data-i18n-rich={`about.paragraphs.${index}`}>
+          {parseBoldSegments(paragraph).map((seg) =>
+            seg.bold ? (
+              <strong class="font-semibold text-chalk">{seg.text}</strong>
+            ) : (
+              seg.text
+            )
+          )}
+        </p>
+      ))}
+    </div>
+  </div>
+</section>

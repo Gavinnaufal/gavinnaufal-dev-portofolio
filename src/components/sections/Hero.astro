@@ -1,0 +1,44 @@
+---
+import portfolioData from '@/data/portfolio.json'
+import idLocale from '@/data/locales/id.json'
+import portraitImg from '@/assets/images/gavin_gtg.jpg'
+
+const { profile } = portfolioData
+const { hero } = idLocale
+---
+
+<section id="home">
+  <div class="mx-auto w-full max-w-2xl space-y-8">
+    <div class="gap-2 gap-y-6 flex flex-col md:flex-row justify-between items-start md:items-center">
+      <div class="gap-2 flex flex-col order-2 md:order-1">
+        <h1
+          data-blur-fade
+          data-delay="0.04"
+          data-i18n="hero.name"
+          class="text-3xl font-semibold tracking-tighter sm:text-4xl lg:text-5xl text-chalk"
+        >
+          {hero.name}
+        </h1>
+        <p
+          data-blur-fade
+          data-delay="0.08"
+          data-i18n="hero.headline"
+          class="text-silver max-w-[600px] md:text-lg lg:text-xl leading-relaxed"
+        >
+          {hero.headline}
+        </p>
+      </div>
+
+      <div data-blur-fade data-delay="0.04" class="order-1 md:order-2 shrink-0">
+        <div class="size-24 md:size-32 border border-hairline rounded-full shadow-lg ring-4 ring-surface overflow-hidden bg-surface">
+          <img
+            src={portraitImg.src}
+            alt={profile.name}
+            class="h-full w-full object-cover"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

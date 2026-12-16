@@ -1,0 +1,203 @@
+---
+import portfolioData from '@/data/portfolio.json'
+import idLocale from '@/data/locales/id.json'
+import { resolveEvidence } from '@/lib/evidence'
+
+type SharedOrgItem = {
+  photos?: Array<{ file?: string }>
+}
+
+type LocalizedOrgItem = {
+  name: string
+  school: string
+  role: string
+  period: string
+  description: string
+  photos?: Array<{ caption: string }>
+}
+
+const sharedOrgs = (portfolioData.organizations?.items || []) as SharedOrgItem[]
+const { organizations } = idLocale
+const orgItems = (organizations.items || []) as LocalizedOrgItem[]
+---
+
+<section id="organizations">
+  <div class="flex min-h-0 flex-col gap-y-6">
+    <h2 data-blur-fade data-delay="0.46" data-i18n="organizations.heading" class="text-xl font-bold text-chalk">
+      {organizations.heading}
+    </h2>
+
+    <div class="space-y-4">
+      {orgItems.map((org, oIdx) => {
+        const sharedOrg = sharedOrgs[oIdx]
+        const photos = org.photos || []
+        return (
+          <article
+            data-blur-fade
+            data-delay={String(0.48 + oIdx * 0.05)}
+            class="rounded-xl border border-hairline bg-surface/35 p-4 sm:p-5 space-y-3"
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="space-y-0.5">
+                <h3 data-i18n={`organizations.items.${oIdx}.name`} class="text-base font-semibold text-chalk">
+                  {org.name}
+                </h3>
+                <p data-i18n={`organizations.items.${oIdx}.school`} class="text-xs text-silver">
+                  {org.school}
+                </p>
+              </div>
+              <span data-i18n={`organizations.items.${oIdx}.period`} class="font-sans text-xs tabular-nums text-dim shrink-0">
+                {org.period}
+              </span>
+            </div>
+
+            <p data-i18n={`organizations.items.${oIdx}.role`} class="text-xs font-medium text-signal">
+              {org.role}
+            </p>
+
+            <p data-i18n={`organizations.items.${oIdx}.description`} class="text-xs sm:text-sm leading-relaxed text-silver">
+              {org.description}
+            </p>
+
+            {photos.length > 0 && (
+              <div class="pt-1">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {photos.map((photo, phIdx) => {
+                    const src = resolveEvidence(sharedOrg?.photos?.[phIdx]?.file)
+                    if (!src) return null
+                    return (
+                      <button
+                        type="button"
+                        data-evidence-trigger
+                        data-evidence-src={src}
+                        class="group/photo text-left rounded-lg border border-hairline bg-canvas overflow-hidden transition-all duration-200 hover:border-signal focus:outline-none focus:ring-2 focus:ring-signal"
+                      >
+                        <div class="aspect-[4/3] w-full overflow-hidden bg-surface">
+                          <img
+                            src={src}
+                            alt={photo.caption}
+                            class="h-full w-full object-cover transition-transform duration-300 group-hover/photo:scale-105"
+                            loading="lazy"
+                          />
+                        </div>
+                        <p
+                          data-evidence-caption
+                          data-i18n={`organizations.items.${oIdx}.photos.${phIdx}.caption`}
+                          class="px-2.5 py-1.5 text-[11px] text-silver truncate group-hover/photo:text-chalk"
+                        >
+                          {photo.caption}
+                        </p>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </article>
+        )
+      })}
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Evidence Photos -->
+  <div
+    data-evidence-lightbox
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    class="hidden fixed inset-0 z-50 items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-6"
+  >
+    <div class="relative max-w-2xl w-full flex flex-col items-center gap-3">
+      <button
+        type="button"
+        data-evidence-close
+        aria-label="Close photo preview"
+        class="self-end flex size-9 items-center justify-center rounded-full border border-hairline-strong bg-surface text-chalk transition-colors hover:border-signal hover:bg-signal hover:text-white"
+      >
+        <span class="text-lg leading-none">×</span>
+      </button>
+      <img
+        data-evidence-modal-img
+        alt=""
+        class="max-h-[75vh] w-auto max-w-full rounded-xl border border-hairline-strong bg-surface object-contain shadow-2xl opacity-0 transition-opacity duration-150"
+      />
+      <p data-evidence-modal-caption class="text-center font-sans text-xs sm:text-sm text-white/90"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startScroll, stopScroll } from '@/scripts/smoothScroll'
+
+  const lightbox = document.querySelector('[data-evidence-lightbox]') as HTMLElement | null
+  const modalImg = lightbox?.querySelector('[data-evidence-modal-img]') as HTMLImageElement | null
+  const modalCaption = lightbox?.querySelector('[data-evidence-modal-caption]') as HTMLElement | null
+  const closeBtn = lightbox?.querySelector('[data-evidence-close]')
+
+  let activeOpenToken = 0
+
+  const closeLightbox = () => {
+    if (!lightbox || lightbox.classList.contains('hidden')) return
+    activeOpenToken += 1
+    lightbox.classList.add('hidden')
+    lightbox.classList.remove('flex')
+    lightbox.setAttribute('aria-hidden', 'true')
+    if (modalImg) {
+      modalImg.classList.add('opacity-0')
+      modalImg.classList.remove('opacity-100')
+      modalImg.removeAttribute('src')
+      modalImg.alt = ''
+    }
+    if (modalCaption) modalCaption.textContent = ''
+    document.body.style.overflow = ''
+    startScroll()
+  }
+
+  document.querySelectorAll('[data-evidence-trigger]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const src = btn.getAttribute('data-evidence-src') || ''
+      const caption = btn.querySelector('[data-evidence-caption]')?.textContent?.trim() || ''
+      if (!lightbox || !modalImg || !src) return
+
+      const token = ++activeOpenToken
+
+      modalImg.classList.add('opacity-0')
+      modalImg.classList.remove('opacity-100')
+      modalImg.removeAttribute('src')
+      modalImg.alt = caption
+      if (modalCaption) modalCaption.textContent = caption
+
+      lightbox.classList.remove('hidden')
+      lightbox.classList.add('flex')
+      lightbox.setAttribute('aria-hidden', 'false')
+      document.body.style.overflow = 'hidden'
+      stopScroll()
+
+      modalImg.src = src
+      try {
+        if (typeof modalImg.decode === 'function') {
+          await modalImg.decode()
+        } else if (!modalImg.complete) {
+          await new Promise<void>((resolve) => {
+            modalImg.addEventListener('load', () => resolve(), { once: true })
+            modalImg.addEventListener('error', () => resolve(), { once: true })
+          })
+        }
+      } catch {
+        // Fallback: still reveal image if decode throws
+      }
+
+      if (token !== activeOpenToken) return
+      modalImg.classList.remove('opacity-0')
+      modalImg.classList.add('opacity-100')
+    })
+  })
+
+  closeBtn?.addEventListener('click', closeLightbox)
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox()
+  })
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox()
+  })
+</script>

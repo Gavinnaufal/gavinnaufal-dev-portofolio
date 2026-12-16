@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
-  content: ['./index.html', './src/**/*.{vue,js}'],
+  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,ts,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -30,10 +30,10 @@ module.exports = {
         line: 'var(--line)',
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
-        display: ['Syne', '"Space Grotesk"', 'system-ui', 'sans-serif'],
-        grotesk: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"Space Mono"', 'monospace'],
+        sans: ['"Outfit Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Outfit Variable"', 'system-ui', 'sans-serif'],
+        grotesk: ['"Outfit Variable"', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono Variable"', 'monospace'],
       },
       letterSpacing: {
         'tightest': '-0.06em',

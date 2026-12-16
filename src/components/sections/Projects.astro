@@ -1,0 +1,135 @@
+---
+import portfolioData from '@/data/portfolio.json'
+import idLocale from '@/data/locales/id.json'
+
+const sharedProjects = portfolioData.projects.items
+const { projects } = idLocale
+---
+
+<section id="projects">
+  <div class="flex min-h-0 flex-col gap-y-8">
+    <div data-blur-fade data-delay="0.4" class="flex flex-col gap-y-4 items-center justify-center">
+      <div class="flex items-center w-full">
+        <div class="flex-1 h-px bg-gradient-to-r from-transparent via-hairline-strong to-transparent"></div>
+        <div class="border border-hairline bg-chalk z-10 rounded-xl px-4 py-1">
+          <span data-i18n="projects.eyebrow" class="text-canvas text-sm font-medium">{projects.eyebrow}</span>
+        </div>
+        <div class="flex-1 h-px bg-gradient-to-l from-transparent via-hairline-strong to-transparent"></div>
+      </div>
+      <div class="flex flex-col gap-y-3 items-center justify-center">
+        <h2 data-i18n="projects.title" class="text-3xl font-bold tracking-tighter sm:text-4xl text-chalk text-center">
+          {projects.title}
+        </h2>
+        <p data-i18n="projects.description" class="text-silver md:text-lg/relaxed lg:text-base/relaxed xl:text-lg/relaxed text-balance text-center">
+          {projects.description}
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto auto-rows-fr w-full">
+      {sharedProjects.map((project, id) => {
+        const localized = projects.items[id]
+        const title = localized?.name ?? project.name
+        const description = localized?.description ?? project.description
+        return (
+          <div data-blur-fade data-delay={String(0.44 + id * 0.05)} class="h-full">
+            <article
+              id={`project-${project.id}`}
+              data-project-card
+              class="project-card relative flex flex-col h-full border border-hairline bg-surface/35 rounded-xl overflow-hidden hover:ring-2 hover:ring-hairline-strong transition-all duration-300"
+            >
+              <div class="relative shrink-0">
+                <a
+                  href={project.liveUrl || project.githubUrl || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="block"
+                >
+                  <img
+                    src={project.image}
+                    alt={title}
+                    class="w-full h-48 object-cover"
+                    loading="lazy"
+                  />
+                </a>
+                <div class="absolute top-2 right-2 flex flex-wrap gap-1.5">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium bg-ink text-white hover:bg-signal transition-colors"
+                    >
+                      <span data-i18n="projects.websiteLabel">{projects.websiteLabel}</span>
+                    </a>
+                  )}
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium bg-ink text-white hover:bg-signal transition-colors"
+                    >
+                      <span data-i18n="projects.sourceLabel">{projects.sourceLabel}</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div class="p-6 flex flex-col gap-3 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-col gap-1">
+                    <h3 data-i18n={`projects.items.${id}.name`} class="font-semibold text-chalk">{title}</h3>
+                    <time class="text-xs text-dim">{project.year}</time>
+                  </div>
+                  <a
+                    href={project.liveUrl || project.githubUrl || '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-dim hover:text-chalk transition-colors rounded-sm shrink-0"
+                    aria-label={`Open ${title}`}
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 7h10v10" />
+                      <path d="M7 17 17 7" />
+                    </svg>
+                  </a>
+                </div>
+
+                <p data-i18n={`projects.items.${id}.description`} class="text-xs flex-1 font-sans leading-relaxed text-silver">
+                  {description}
+                </p>
+
+                {project.stack && project.stack.length > 0 && (
+                  <div class="flex flex-wrap gap-1 mt-auto pt-1">
+                    {project.stack.map((tech) => (
+                      <span class="inline-flex items-center rounded-md text-[11px] font-medium border border-hairline bg-canvas text-chalk h-6 w-fit px-2">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
+          </div>
+        )
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .project-card.is-pointed {
+    border-color: var(--signal);
+    box-shadow:
+      0 0 0 2px var(--signal),
+      0 14px 36px -10px rgba(255, 59, 0, 0.32);
+    transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card.is-pointed {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,394 @@
+---
+import portfolioData from '@/data/portfolio.json'
+import idLocale from '@/data/locales/id.json'
+
+const githubLink = portfolioData.contact.items.find(
+  (item) => item.label.toLowerCase() === 'github'
+)
+const githubUrl = githubLink?.href || 'https://github.com/gavinnaufal'
+const username = githubUrl.replace(/\/+$/, '').split('/').pop() || 'gavinnaufal'
+const { github } = idLocale
+---
+
+<section id="github">
+  <div class="flex min-w-0 flex-col gap-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 data-blur-fade data-delay="0.39" data-i18n="github.heading" class="text-xl font-bold text-chalk">
+        {github.heading}
+      </h2>
+      <a
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono text-xs text-silver transition-colors hover:text-signal"
+      >
+        @{username} ↗
+      </a>
+    </div>
+
+    <div
+      data-blur-fade
+      data-delay="0.41"
+      data-github-card
+      data-github-username={username}
+      class="border border-hairline rounded-xl p-4 sm:p-5 bg-surface/35 space-y-3"
+    >
+      <!-- Top Summary (Persistent) & Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <p data-github-status class="font-mono text-[11px] sm:text-xs text-silver">
+          <span data-i18n="github.loading">{github.loading}</span>
+        </p>
+
+        <div class="flex items-center gap-1.5 font-mono text-[10px] text-dim shrink-0">
+          <span data-i18n="github.less">{github.less}</span>
+          <span class="size-2.5 rounded-[2px] contrib-level-0"></span>
+          <span class="size-2.5 rounded-[2px] contrib-level-1"></span>
+          <span class="size-2.5 rounded-[2px] contrib-level-2"></span>
+          <span class="size-2.5 rounded-[2px] contrib-level-3"></span>
+          <span class="size-2.5 rounded-[2px] contrib-level-4"></span>
+          <span data-i18n="github.more">{github.more}</span>
+        </div>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div data-github-skeleton class="github-scroll-area overflow-x-auto pb-1">
+        <div
+          class="grid gap-[2px] min-w-[600px] sm:min-w-0 w-full animate-pulse"
+          style="grid-template-columns: repeat(53, minmax(0, 1fr));"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 53 }).map(() => (
+            <div class="flex flex-col gap-[2px]">
+              {Array.from({ length: 7 }).map(() => (
+                <span class="w-full aspect-square rounded-[2px] bg-surface-elevated/80"></span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Live Heatmap Container -->
+      <div data-github-scroll class="github-scroll-area hidden overflow-x-auto pb-1">
+        <div class="flex flex-col gap-1.5 min-w-[600px] sm:min-w-0 w-full">
+          <div
+            data-github-months
+            class="grid gap-[2px] font-mono text-[10px] text-dim leading-none h-3 w-full"
+          ></div>
+          <div
+            data-github-grid
+            class="grid gap-[2px] w-full"
+            role="grid"
+            aria-label="GitHub contribution heatmap"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Hover Readout -->
+      <div data-github-hover-wrap class="hidden min-h-[1rem] flex items-center justify-end">
+        <p
+          data-github-hover
+          class="font-mono text-[11px] sm:text-xs text-silver opacity-0 transition-opacity duration-150"
+          aria-live="polite"
+        ></p>
+      </div>
+
+      <!-- Graceful Error Fallback -->
+      <div data-github-fallback class="hidden py-4 text-center space-y-2.5">
+        <p data-i18n="github.error" class="text-xs text-silver">{github.error}</p>
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="github.viewProfile"
+          class="inline-flex items-center gap-1 rounded-lg border border-hairline-strong bg-canvas px-3 py-1.5 font-mono text-xs text-chalk transition-colors hover:border-signal hover:text-signal"
+        >
+          {github.viewProfile}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { getLanguage, t } from '@/scripts/i18n'
+
+  type ContributionDay = {
+    date: string
+    count: number
+    level: 0 | 1 | 2 | 3 | 4
+  }
+
+  type ContributionsResponse = {
+    total?: {
+      lastYear?: number
+      [year: string]: number | undefined
+    }
+    contributions?: ContributionDay[]
+  }
+
+  const card = document.querySelector('[data-github-card]') as HTMLElement | null
+  const username = card?.getAttribute('data-github-username') || 'gavinnaufal'
+  const statusEl = card?.querySelector('[data-github-status]') as HTMLElement | null
+  const hoverWrapEl = card?.querySelector('[data-github-hover-wrap]') as HTMLElement | null
+  const hoverEl = card?.querySelector('[data-github-hover]') as HTMLElement | null
+  const skeletonEl = card?.querySelector('[data-github-skeleton]') as HTMLElement | null
+  const scrollWrapEl = card?.querySelector('[data-github-scroll]') as HTMLElement | null
+  const monthsEl = card?.querySelector('[data-github-months]') as HTMLElement | null
+  const gridEl = card?.querySelector('[data-github-grid]') as HTMLElement | null
+  const fallbackEl = card?.querySelector('[data-github-fallback]') as HTMLElement | null
+
+  const CACHE_KEY = `github-contrib-v1-${username}`
+  const CACHE_TTL_MS = 30 * 60 * 1000
+
+  const LEVEL_CLASSES: Record<number, string> = {
+    0: 'contrib-level-0',
+    1: 'contrib-level-1',
+    2: 'contrib-level-2',
+    3: 'contrib-level-3',
+    4: 'contrib-level-4',
+  }
+
+  let cachedTotal = 0
+  let hoveredDay: ContributionDay | null = null
+  let isLoaded = false
+
+  // Render text while styling only numeric tokens with the header display/sans font
+  const setTextWithHeaderNumbers = (el: HTMLElement, text: string) => {
+    el.textContent = ''
+    const parts = text.split(/(\d+)/)
+    parts.forEach((part) => {
+      if (!part) return
+      if (/^\d+$/.test(part)) {
+        const numSpan = document.createElement('span')
+        numSpan.className = 'font-sans font-semibold tabular-nums text-chalk'
+        numSpan.textContent = part
+        el.appendChild(numSpan)
+      } else {
+        el.appendChild(document.createTextNode(part))
+      }
+    })
+  }
+
+  const formatDate = (isoDate: string) => {
+    const lang = getLanguage()
+    const date = new Date(`${isoDate}T00:00:00Z`)
+    return new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-US', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(date)
+  }
+
+  const formatMonthShort = (monthIndex: number) => {
+    const lang = getLanguage()
+    const date = new Date(Date.UTC(2026, monthIndex, 1))
+    return new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-US', {
+      month: 'short',
+      timeZone: 'UTC',
+    }).format(date)
+  }
+
+  const updateSummaryText = () => {
+    if (!statusEl || !isLoaded) return
+    setTextWithHeaderNumbers(statusEl, `${cachedTotal} ${t('github.summarySuffix')}`)
+  }
+
+  const updateHoverText = () => {
+    if (!hoverEl || !isLoaded) return
+    if (!hoveredDay) {
+      hoverEl.classList.remove('opacity-100')
+      hoverEl.classList.add('opacity-0')
+      return
+    }
+
+    const labelKey = hoveredDay.count === 1 ? 'github.contributionSingular' : 'github.contributionPlural'
+    setTextWithHeaderNumbers(
+      hoverEl,
+      `${hoveredDay.count} ${t(labelKey)} · ${formatDate(hoveredDay.date)}`
+    )
+    hoverEl.classList.remove('opacity-0')
+    hoverEl.classList.add('opacity-100')
+  }
+
+  const renderHeatmap = (data: ContributionsResponse) => {
+    const contributions = data.contributions || []
+    if (!gridEl || !monthsEl || contributions.length === 0) {
+      throw new Error('Empty contributions payload')
+    }
+
+    cachedTotal =
+      typeof data.total?.lastYear === 'number'
+        ? data.total.lastYear
+        : contributions.reduce((sum, item) => sum + (item.count || 0), 0)
+
+    const firstDate = new Date(`${contributions[0].date}T00:00:00Z`)
+    const leadingPad = firstDate.getUTCDay()
+    const paddedDays: Array<ContributionDay | null> = [
+      ...Array.from({ length: leadingPad }, () => null),
+      ...contributions,
+    ]
+
+    const weeks: Array<Array<ContributionDay | null>> = []
+    for (let i = 0; i < paddedDays.length; i += 7) {
+      const week = paddedDays.slice(i, i + 7)
+      while (week.length < 7) week.push(null)
+      weeks.push(week)
+    }
+
+    const colTemplate = `repeat(${weeks.length}, minmax(0, 1fr))`
+    monthsEl.style.gridTemplateColumns = colTemplate
+    gridEl.style.gridTemplateColumns = colTemplate
+
+    const renderMonthHeaders = () => {
+      monthsEl.innerHTML = ''
+      let lastMonth = -1
+      weeks.forEach((week, idx) => {
+        const cell = document.createElement('span')
+        cell.className = 'w-full overflow-visible whitespace-nowrap'
+        const firstReal = week.find(Boolean)
+        if (firstReal) {
+          const month = new Date(`${firstReal.date}T00:00:00Z`).getUTCMonth()
+          if (month !== lastMonth && (idx === 0 || idx > 1)) {
+            cell.textContent = formatMonthShort(month)
+            lastMonth = month
+          } else if (lastMonth === -1) {
+            lastMonth = month
+          }
+        }
+        monthsEl.appendChild(cell)
+      })
+    }
+
+    gridEl.innerHTML = ''
+    weeks.forEach((week) => {
+      const col = document.createElement('div')
+      col.className = 'flex flex-col gap-[2px]'
+
+      week.forEach((day) => {
+        if (!day) {
+          const spacer = document.createElement('span')
+          spacer.className = 'w-full aspect-square rounded-[2px] opacity-0 pointer-events-none'
+          col.appendChild(spacer)
+          return
+        }
+
+        const level = Math.max(0, Math.min(4, Number(day.level) || 0))
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = `w-full aspect-square rounded-[2px] transition-transform duration-100 hover:scale-125 focus:outline-none ${LEVEL_CLASSES[level]}`
+        btn.setAttribute('aria-label', `${day.count} contributions on ${day.date}`)
+
+        btn.addEventListener('mouseenter', () => {
+          hoveredDay = day
+          updateHoverText()
+        })
+        btn.addEventListener('focus', () => {
+          hoveredDay = day
+          updateHoverText()
+        })
+        btn.addEventListener('mouseleave', () => {
+          hoveredDay = null
+          updateHoverText()
+        })
+        btn.addEventListener('blur', () => {
+          hoveredDay = null
+          updateHoverText()
+        })
+
+        col.appendChild(btn)
+      })
+
+      gridEl.appendChild(col)
+    })
+
+    renderMonthHeaders()
+    isLoaded = true
+    updateSummaryText()
+    updateHoverText()
+
+    skeletonEl?.classList.add('hidden')
+    fallbackEl?.classList.add('hidden')
+    scrollWrapEl?.classList.remove('hidden')
+    hoverWrapEl?.classList.remove('hidden')
+
+    requestAnimationFrame(() => {
+      if (scrollWrapEl && scrollWrapEl.scrollWidth > scrollWrapEl.clientWidth) {
+        scrollWrapEl.scrollLeft = scrollWrapEl.scrollWidth
+      }
+    })
+
+    window.addEventListener('lang:change', () => {
+      renderMonthHeaders()
+      updateSummaryText()
+      updateHoverText()
+    })
+  }
+
+  const loadContributions = async () => {
+    try {
+      const rawCache = localStorage.getItem(CACHE_KEY)
+      if (rawCache) {
+        const parsed = JSON.parse(rawCache) as { timestamp: number; data: ContributionsResponse }
+        if (Date.now() - parsed.timestamp < CACHE_TTL_MS && parsed.data?.contributions?.length) {
+          renderHeatmap(parsed.data)
+          return
+        }
+      }
+    } catch {
+      // Ignore cache read error
+    }
+
+    try {
+      const response = await fetch(
+        `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`
+      )
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = (await response.json()) as ContributionsResponse
+      renderHeatmap(data)
+
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data }))
+      } catch {
+        // Ignore cache write error
+      }
+    } catch {
+      skeletonEl?.classList.add('hidden')
+      scrollWrapEl?.classList.add('hidden')
+      hoverWrapEl?.classList.add('hidden')
+      fallbackEl?.classList.remove('hidden')
+      if (statusEl) statusEl.textContent = `@${username}`
+    }
+  }
+
+  if (card) {
+    loadContributions()
+  }
+</script>
+
+<style is:global>
+  .contrib-level-0 {
+    background-color: var(--surface-elevated);
+  }
+  .contrib-level-1 {
+    background-color: rgba(255, 59, 0, 0.24);
+  }
+  .contrib-level-2 {
+    background-color: rgba(255, 59, 0, 0.48);
+  }
+  .contrib-level-3 {
+    background-color: rgba(255, 59, 0, 0.74);
+  }
+  .contrib-level-4 {
+    background-color: var(--signal);
+  }
+
+  .github-scroll-area {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .github-scroll-area::-webkit-scrollbar {
+    display: none;
+  }
+</style>

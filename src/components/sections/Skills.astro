@@ -1,0 +1,85 @@
+---
+import { Icon } from 'astro-icon/components'
+import portfolioData from '@/data/portfolio.json'
+import idLocale from '@/data/locales/id.json'
+
+const sharedSkills = portfolioData.skills.items
+const { skills } = idLocale
+
+const preferredOrder = ['Frontend', 'Backend', 'Database', 'Embedded', 'GameDev', 'Tools', 'Design']
+const groupedMap = new Map<string, typeof sharedSkills>()
+
+for (const skill of sharedSkills) {
+  const cat = skill.category || 'Other'
+  if (!groupedMap.has(cat)) groupedMap.set(cat, [])
+  groupedMap.get(cat)!.push(skill)
+}
+
+const orderedCategories = [
+  ...preferredOrder.filter((cat) => groupedMap.has(cat)),
+  ...Array.from(groupedMap.keys()).filter((cat) => !preferredOrder.includes(cat)),
+]
+
+const skillGroups = orderedCategories.map((key) => ({
+  key,
+  label: (skills.categories as Record<string, string>)[key] ?? key,
+  items: groupedMap.get(key)!,
+}))
+
+const darkToneIconClasses: Record<string, string> = {
+  'logos:mysql-icon': 'dark:brightness-150 dark:saturate-125',
+  'logos:lua': 'dark:brightness-125 dark:drop-shadow-[0_0_1px_rgba(255,255,255,0.45)]',
+  'logos:linux-tux': 'dark:drop-shadow-[0_0_1.5px_rgba(255,255,255,0.45)]',
+}
+
+let runningIndex = 0
+---
+
+<section id="skills">
+  <div class="flex min-h-0 flex-col gap-y-5">
+    <h2 data-blur-fade data-delay="0.36" data-i18n="skills.heading" class="text-xl font-bold text-chalk">
+      {skills.heading}
+    </h2>
+
+    <div class="flex flex-col gap-y-5">
+      {skillGroups.map((group, groupIdx) => (
+        <div data-blur-fade data-delay={String(0.38 + groupIdx * 0.04)} class="flex flex-col gap-y-2.5">
+          <h3
+            data-i18n={`skills.categories.${group.key}`}
+            class="text-sm font-medium text-silver"
+          >
+            {group.label}
+          </h3>
+
+          <div class="flex flex-wrap gap-2">
+            {group.items.map((skill) => {
+              const itemIndex = runningIndex++
+              return (
+                <div
+                  data-blur-fade
+                  data-delay={String(0.38 + itemIndex * 0.015)}
+                  class="border bg-canvas border-hairline ring-2 ring-hairline-faint rounded-xl h-8 w-fit px-3.5 flex items-center gap-2 transition-colors hover:border-hairline-strong hover:bg-surface"
+                >
+                  {skill.icon ? (
+                    <Icon
+                      name={skill.icon}
+                      class:list={[
+                        'size-4 rounded overflow-hidden object-contain text-chalk',
+                        darkToneIconClasses[skill.icon],
+                      ]}
+                    />
+                  ) : (
+                    <span class="font-mono text-[10px] font-bold text-chalk">
+                      {skill.name.slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                  <span class="text-chalk text-sm font-medium">{skill.name}</span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

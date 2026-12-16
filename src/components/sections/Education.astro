@@ -1,0 +1,319 @@
+---
+import portfolioData from '@/data/portfolio.json'
+import idLocale from '@/data/locales/id.json'
+import { resolveLogo } from '@/lib/logos'
+
+type SharedEduItem = {
+  logo?: string
+  projects?: Array<{ href?: string }>
+  organizations?: Array<{ href?: string }>
+}
+
+type LocalizedEduItem = {
+  title: string
+  subtitle: string
+  period: string
+  projects?: Array<{ name: string }>
+  organizations?: Array<{ name: string }>
+}
+
+const sharedEducation = portfolioData.education.items as SharedEduItem[]
+const { education } = idLocale
+const eduItems = education.items as LocalizedEduItem[]
+---
+
+<section id="education">
+  <div class="flex min-h-0 flex-col gap-y-6">
+    <h2 data-blur-fade data-delay="0.28" data-i18n="education.heading" class="text-xl font-bold text-chalk">
+      {education.heading}
+    </h2>
+
+    <div class="flex flex-col gap-8">
+      {eduItems.map((item, index) => {
+        const shared = sharedEducation[index] || {}
+        const logo = resolveLogo(shared.logo)
+        const projects = item.projects || []
+        const organizations = item.organizations || []
+        const hasDropdown = projects.length > 0 || organizations.length > 0
+
+        return (
+          <div data-blur-fade data-delay={String(0.32 + index * 0.05)} data-edu-item class="w-full grid gap-2">
+            {hasDropdown ? (
+              <button
+                type="button"
+                data-edu-trigger
+                aria-expanded="false"
+                class="group w-full p-0 cursor-pointer transition-colors text-left focus:outline-none"
+              >
+                <div class="flex items-center gap-x-3 justify-between w-full text-left">
+                  <div class="flex items-center gap-x-3 flex-1 min-w-0">
+                    {logo ? (
+                      <img
+                        src={logo.src}
+                        alt={item.title}
+                        class="size-8 md:size-10 p-1 border border-hairline rounded-full shadow ring-2 ring-surface bg-transparent overflow-hidden object-contain flex-none"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div class="size-8 md:size-10 p-1 border border-hairline rounded-full shadow ring-2 ring-surface bg-surface flex-none flex items-center justify-center">
+                        <svg class="size-4 text-chalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                          <path d="M22 10v6" />
+                          <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                        </svg>
+                      </div>
+                    )}
+                    <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                      <div class="font-semibold leading-none flex items-center gap-2 text-chalk">
+                        <span data-i18n={`education.items.${index}.title`}>{item.title}</span>
+                        <span class="relative inline-flex items-center w-3.5 h-3.5 shrink-0">
+                          <svg
+                            data-edu-chevron-right
+                            class="absolute h-3.5 w-3.5 shrink-0 text-dim stroke-2 transition-all duration-300 ease-out translate-x-0 opacity-0 group-hover:translate-x-1 group-hover:opacity-100"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="m9 18 6-6-6-6" />
+                          </svg>
+                          <svg
+                            data-edu-chevron-down
+                            class="absolute h-3.5 w-3.5 shrink-0 text-dim stroke-2 transition-all duration-200 opacity-0 rotate-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="m6 9 6 6 6-6" />
+                          </svg>
+                        </span>
+                      </div>
+                      <div data-i18n={`education.items.${index}.subtitle`} class="font-sans text-sm text-silver">
+                        {item.subtitle}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1 text-xs tabular-nums text-dim text-right flex-none">
+                    <span data-i18n={`education.items.${index}.period`}>{item.period}</span>
+                  </div>
+                </div>
+              </button>
+            ) : (
+              <div class="flex items-center gap-x-3 justify-between">
+                <div class="flex items-center gap-x-3 flex-1 min-w-0">
+                  {logo ? (
+                    <img
+                      src={logo.src}
+                      alt={item.title}
+                      class="size-8 md:size-10 p-1 border border-hairline rounded-full shadow ring-2 ring-surface bg-transparent overflow-hidden object-contain flex-none"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div class="size-8 md:size-10 p-1 border border-hairline rounded-full shadow ring-2 ring-surface bg-surface flex-none flex items-center justify-center">
+                      <svg class="size-4 text-chalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                        <path d="M22 10v6" />
+                        <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                      </svg>
+                    </div>
+                  )}
+                  <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <div data-i18n={`education.items.${index}.title`} class="font-semibold leading-none text-chalk">
+                      {item.title}
+                    </div>
+                    <div data-i18n={`education.items.${index}.subtitle`} class="font-sans text-sm text-silver">
+                      {item.subtitle}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 text-xs tabular-nums text-dim text-right flex-none">
+                  <span data-i18n={`education.items.${index}.period`}>{item.period}</span>
+                </div>
+              </div>
+            )}
+
+            {hasDropdown && (
+              <div
+                data-edu-content
+                aria-hidden="true"
+                class="edu-accordion border-l border-hairline pl-3.5 sm:border-l-0 sm:pl-0 sm:ml-[52px]"
+              >
+                <div class="edu-accordion-inner">
+                  <div class="pt-3 space-y-4">
+                    {/* Projects during school */}
+                    {projects.length > 0 && (
+                      <div class="edu-reveal-item space-y-2" style="--reveal-delay: 60ms;">
+                        <p data-i18n="education.projectsLabel" class="font-sans text-xs font-semibold text-chalk">
+                          {education.projectsLabel}
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                          {projects.map((proj, pIdx) => {
+                            const href = shared.projects?.[pIdx]?.href || '#projects'
+                            const isAnchor = href.startsWith('#')
+                            return (
+                              <a
+                                href={href}
+                                data-edu-anchor={isAnchor ? href : undefined}
+                                target={isAnchor ? undefined : '_blank'}
+                                rel={isAnchor ? undefined : 'noopener noreferrer'}
+                                class="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface/50 px-2.5 py-1 text-xs text-chalk transition-colors hover:border-signal hover:text-signal"
+                              >
+                                <span data-i18n={`education.items.${index}.projects.${pIdx}.name`}>{proj.name}</span>
+                                <span class="font-mono text-[10px] text-dim">↓</span>
+                              </a>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Organizations summary link */}
+                    {organizations.length > 0 && (
+                      <div class="edu-reveal-item space-y-2" style="--reveal-delay: 120ms;">
+                        <p data-i18n="education.organizationsLabel" class="font-sans text-xs font-semibold text-chalk">
+                          {education.organizationsLabel}
+                        </p>
+                        <div class="flex flex-wrap gap-1.5">
+                          {organizations.map((org, oIdx) => {
+                            const href = shared.organizations?.[oIdx]?.href || '#organizations'
+                            const isAnchor = href.startsWith('#')
+                            return (
+                              <a
+                                href={href}
+                                data-edu-anchor={isAnchor ? href : undefined}
+                                target={isAnchor ? undefined : '_blank'}
+                                rel={isAnchor ? undefined : 'noopener noreferrer'}
+                                class="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface/50 px-2.5 py-1 text-xs text-chalk transition-colors hover:border-signal hover:text-signal"
+                              >
+                                <span data-i18n={`education.items.${index}.organizations.${oIdx}.name`}>{org.name}</span>
+                                <span class="font-mono text-[10px] text-dim">↓</span>
+                              </a>
+                            )
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { refreshScrollTriggers } from '@/scripts/scrollAnimations'
+  import { scrollToTarget } from '@/scripts/smoothScroll'
+
+  document.querySelectorAll('[data-edu-item]').forEach((item) => {
+    const trigger = item.querySelector('[data-edu-trigger]')
+    const content = item.querySelector('[data-edu-content]')
+    const chevRight = item.querySelector('[data-edu-chevron-right]')
+    const chevDown = item.querySelector('[data-edu-chevron-down]')
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
+
+    trigger?.addEventListener('click', () => {
+      const isOpen = trigger.getAttribute('aria-expanded') === 'true'
+      const nextOpen = !isOpen
+      trigger.setAttribute('aria-expanded', String(nextOpen))
+      content?.setAttribute('aria-hidden', String(!nextOpen))
+      content?.classList.toggle('is-open', nextOpen)
+      chevRight?.classList.toggle('!opacity-0', nextOpen)
+      chevDown?.classList.toggle('opacity-100', nextOpen)
+      chevDown?.classList.toggle('rotate-180', nextOpen)
+
+      if (refreshTimer) clearTimeout(refreshTimer)
+      refreshTimer = setTimeout(refreshScrollTriggers, 360)
+    })
+  })
+
+  let pointTimer: ReturnType<typeof setTimeout> | null = null
+
+  const highlightTargetCard = (target: HTMLElement) => {
+    document.querySelectorAll('[data-project-card].is-pointed').forEach((el) => {
+      el.classList.remove('is-pointed')
+    })
+    if (pointTimer) clearTimeout(pointTimer)
+
+    if (!target.hasAttribute('data-project-card')) return
+
+    target.classList.add('is-pointed')
+    pointTimer = setTimeout(() => {
+      target.classList.remove('is-pointed')
+    }, 2800)
+  }
+
+  document.querySelectorAll('[data-edu-anchor]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault()
+      const targetSelector = link.getAttribute('data-edu-anchor')
+      if (!targetSelector) return
+
+      const target = document.querySelector(targetSelector) as HTMLElement | null
+      if (!target) return
+
+      scrollToTarget(target, { offset: -90, duration: 1.0, fallbackOffset: 90 })
+      highlightTargetCard(target)
+    })
+  })
+</script>
+
+<style>
+  .edu-accordion {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .edu-accordion.is-open {
+    grid-template-rows: 1fr;
+  }
+
+  .edu-accordion-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .edu-reveal-item {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(6px);
+    transition:
+      opacity 280ms ease,
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 280ms ease;
+    transition-delay: 0ms;
+    will-change: opacity, transform, filter;
+  }
+
+  .edu-accordion.is-open .edu-reveal-item {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+    transition:
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 60ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .edu-accordion,
+    .edu-reveal-item,
+    .edu-accordion.is-open .edu-reveal-item {
+      transition: none !important;
+      filter: none !important;
+      transform: none !important;
+    }
+  }
+</style>
